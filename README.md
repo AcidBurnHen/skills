@@ -1,6 +1,6 @@
 # Maintainer's Toolkit
 
-Agent skills for analysis, bug hunting, and software maintenance.
+Agent skills for analysis, bug hunting, exploratory QA, and software maintenance.
 
 ![Maintainer's Toolkit banner with teal accents and an anime-inspired code reviewer](docs/assets/maintainers-toolkit.png)
 
@@ -38,6 +38,8 @@ After installation, ask your agent to use the skill by name, for example: “Use
 | Skill | Use it to | Main deliverable |
 | --- | --- | --- |
 | `bug-hunt` | Investigate a reported issue or inspect a risky code path | Report-only findings with status, relevance, and proposed fixes with impact scores |
+| [`dumb-user-check`](skills/dumb-user-check/SKILL.md) | Run three exploratory QA passes as an inexperienced user | A task checklist with findings, evidence, coverage, and prioritized fixes |
+| [`three-stooges-check`](skills/three-stooges-check/SKILL.md) | Explore a feature as Larry, Curly, and Moe, each with a distinct testing style | A task checklist with findings attributed to testers, evidence, coverage, and prioritized fixes |
 | `performance-audit` | Look for performance or optimization opportunities | Report-only findings with status, relevance, and proposed algorithm changes with impact scores |
 | `improve-js-code-readability` | Make JavaScript code easier to scan and maintain | Readability changes following the supplied standards |
 | `improve-ts-code-readability` | Improve TypeScript readability and typing | Readability and typing changes following the supplied standards |
@@ -48,6 +50,7 @@ After installation, ask your agent to use the skill by name, for example: “Use
 ### A simple selection guide
 
 - **Want findings without code edits?** Start with `bug-hunt` or `performance-audit`.
+- **Want to test a running feature?** Choose `dumb-user-check` for three general exploratory passes or `three-stooges-check` to probe misread workflows, rapid interactions, and recovery from repeated failures.
 - **Want code cleaned up?** Choose the JavaScript or TypeScript readability skill.
 - **Want to evaluate an extraction first?** Use `modularize-css`, `componentize-repo`, or `componentize-component`.
 
@@ -60,6 +63,8 @@ Name the skill, describe the task, and give the agent a useful scope such as a f
 | Skill | Example request |
 | --- | --- |
 | `bug-hunt` | “Use `bug-hunt` to inspect `src/api/auth` for potential issues. Report findings only; make no code changes.” |
+| `dumb-user-check` | “Use `dumb-user-check` to explore onboarding at `<app-url>`.” |
+| `three-stooges-check` | “Use `three-stooges-check` on the cart at `<app-url>` with test data.” |
 | `performance-audit` | “Use `performance-audit` on `src/search` and identify useful algorithm changes. Do not implement them.” |
 | `improve-js-code-readability` | “Use `improve-js-code-readability` on `src/legacy-client.js` and preserve behavior.” |
 | `improve-ts-code-readability` | “Use `improve-ts-code-readability` on `src/features/accounts` and follow the existing type architecture.” |
@@ -68,6 +73,8 @@ Name the skill, describe the task, and give the agent a useful scope such as a f
 | `componentize-component` | “Use `componentize-component` on `src/screens/Account.tsx`. Check for existing components and return the scored plan.” |
 
 The two audit skills are report-only. Readability skills are intended to make code changes. The CSS and componentization skills help map extraction opportunities into plans you can review.
+
+For exploratory QA, supply the application target and the feature to test. Both workflows run testers one at a time and update the `dumb-user-checklist-<task-suffix>.md` after each pass. Reruns continue from the existing checklist, preserving coverage and finding IDs.
 
 ## How the collection is organized
 
