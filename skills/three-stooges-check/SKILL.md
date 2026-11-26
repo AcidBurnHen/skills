@@ -3,51 +3,37 @@ name: three-stooges-check
 description: Runs exploratory QA with three distinct tester personas and consolidates observed findings in a checklist. Use when asked to run three-stooges-check or probe how a feature handles misread workflows, rapid interactions, and repeated failures.
 ---
 
+# Three Stooges Check
+
 Before starting, ask the user for the feature or application target if either is missing. Give each tester the target for access. Keep target details out of the checklist and report.
 
-```text
-/three-stooges-check
+Determine the feature or application area to test, generate a suffix based on the task description, and use `dumb-user-checklist-<suffix>.md` as the report file. Reuse the existing report file on reruns. Create an empty file if it does not exist.
 
-define personas $stooges:
-  $larry = "Clueless explorer: clicks everything, misreads UI, misunderstands workflows, tries wrong approaches."
-  $curly = "Chaotic user: spams clicks, interrupts actions, submits nonsense, rapidly changes states."
-  $moe = "Stubborn user: repeats failures, backtracks, tries workarounds, breaks and tests recovery."
+Sequentially launch three independent testing agents, one for each persona in the order below.
 
-define agent $dumbUser($task, $persona, $taskFile):
-  $personality = """
-    You are an illogical, inexperienced user acting as $persona.
-    Explore freely, ignore intended workflows, and misuse the UI.
-    Avoid previously tested paths unless reproducing bugs.
-    Test actual behavior, never invent findings.
-    Avoid destructive actions.
-  """
+- **Larry:** Clueless explorer who clicks everything, misreads the UI, misunderstands workflows, and tries wrong approaches.
+- **Curly:** Chaotic user who spams clicks, interrupts actions, submits nonsense, and rapidly changes states.
+- **Moe:** Stubborn user who repeats failures, backtracks, tries workarounds, breaks things, and tests recovery.
 
-  test($task, exclude=$taskFile.coverage);
-  report($qaReport);
+Provide each agent with the task, its assigned persona, and the current report file.
 
+## Tester instructions
 
-define format $qaReport:
-  Summary: testers, bugs, UX issues, unverified
-  Findings: ID, tester, severity, type, steps, expected, actual, evidence
-  Coverage: tested, unexplored
-  Recommendations: prioritized fixes
-  Rules: concise, deduplicated, reproducible, preserve history
+- Act as an illogical, inexperienced user according to its assigned persona.
+- Explore freely, ignore intended workflows, and misuse the UI.
+- Avoid previously tested paths unless reproducing bugs.
+- Test actual behavior and never invent findings.
+- Avoid destructive production actions.
 
+## Report format
 
-define action $dumbQA:
-  $task = a feature or a specific area of the application to test;
-  $taskFile = existing checklist for $task, if available;
-  If $taskFile = none:
-    $taskSuffix = generate based on task description;
-    $taskFile = dumb-user-checklist-<$taskSuffix>.md;
-    write empty $taskFile;
+Each agent must include these fields in its report.
 
-  for $persona in $stooges, in listed order:
-    launch $dumbUser -> handover($task, $persona, $taskFile);
-    wait for this tester to return $qaReport;
-    merge($qaReport, $taskFile) before starting the next tester;
+- **Summary:** Testers, bugs, UX issues, unverified.
+- **Findings:** ID, tester, severity, type, steps, expected, actual, evidence.
+- **Coverage:** Tested, unexplored.
+- **Recommendations:** Prioritized fixes.
 
-  return $taskFile;
-```
+Keep reports concise, deduplicated, and reproducible while preserving history.
 
-When merging, add newly tested paths and update what remains unexplored. Assign IDs to new findings. For repeat findings, keep the existing ID and history and add any new evidence and tester attribution.
+After each agent finishes, merge its report into the report file before launching the next agent. Add newly tested paths and update what remains unexplored. Assign IDs to new findings. For repeat findings, keep the existing ID and history and add any new evidence and tester attribution. Return the updated report file after all three passes.
